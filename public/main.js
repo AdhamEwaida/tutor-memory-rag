@@ -1,7 +1,10 @@
 (function recallClient(){
 "use strict"
 const $=s=>document.querySelector(s), app=$("#app"), dialog=$("dialog")
+const voice=createVoiceControls()
 const path={
+    mic:"M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8",
+    speaker:"M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14",
     arrow:"M4 12h16m-6-6 6 6-6 6",back:"M20 12H4m6 6-6-6 6-6",down:"M6 9l6 6 6-6",
     goal:"M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5L22 2m-5 0v5h5",
     book:"M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
@@ -42,6 +45,7 @@ function toast(t){
     return ["ask","turn"].includes(action)?enhance(payload):payload
 }
 function modal(title,body){
+    voice.stop()
     $("#modal-title").textContent=title
     $("#err").textContent=""
     $("#modal").innerHTML=body
@@ -56,6 +60,7 @@ function picker(){
     <select aria-label="Switch synthetic learner">${config.learners.map(l=>`<option value="${l.id}" ${l.id===learner?"selected":""}>${l.name} · ${l.level}</option>`).join("")}</select></label>`
     $("select").onchange=async e=>{
         const next=e.target.value
+        voice.stop()
         e.target.value=learner
         if(pending)return
         if(view!=="plan"&&!confirm("Discard this unsaved practice and switch learners?"))return
@@ -83,13 +88,13 @@ function sessions(all=false){
     ${!all&&list.length?`<div class="actions topicline">${btn("log","See activity "+ic("arrow"))}</div>`:""}</div>`
 }
 function home(){
-    view="plan";picker()
+    voice.stop();view="plan";picker()
     const l=plan.lesson,p=plan.profile
     app.innerHTML=`<div class="intro line"><div><h1>${p.sessions.length?"Welcome back":"Welcome"}, ${p.name.split(" ")[0]}!</h1>
     <p>${p.goal}</p></div>${btn("memory",ic("chat")+" Ask your tutor","askTutor")}</div>
     <section class="hero"><div class="kicker">${ic("sparkle")} Recommended for you</div><h2>${l.title}</h2>
     <div class="tags">${l.mode}<i></i>3 questions<i></i>${p.level} English</div>
-    <div class="actions">${btn("start","Start practice "+ic("arrow"),"btn")}${btn("topic","Change topic","btn soft")}</div></section>
+    <div class="actions">${btn("voice",ic("mic")+" Voice practice","btn")}${btn("start","Text practice","btn soft")}${btn("topic","Change topic","change")}</div></section>
     ${topic?`<div class="line topicline"><span class="small" style="overflow-wrap:anywhere">Topic · ${esc(topic)}</span>${btn("clear","Clear")}</div>`:""}
     <div class="grid dashboard">${evidence()}${progress()}</div>`
 }
@@ -134,6 +139,51 @@ async function ask(text){
         node.append(retry)
     }
 }
+function voicePractice(){
+    view="voice"
+    const n=turns.length, l=plan.lesson, last=turns[n-1], done=n===3
+    const follow=!done && last?.followup && !turns.some(t=>t.prompt===last.followup)
+    const question=done?"Ready to review?":follow?last.followup:l.steps[n][0]
+    const name=plan.profile.name.split(" ")[0]
+    const intro=`Hi ${name}. Let's practice ${config.skills[l.skill].toLowerCase()}.`
+    const feedback=!last?intro:last.check.hit?`Good work! You used “${last.check.signal}”.`:last.check.feedback
+    const prompt=done?"That’s all three questions. Let’s review your practice.":question
+    const source=follow?last.engine:"Guided practice"
+    app.innerHTML=`<div class="topline voiceTop">${btn("leave",ic("back")+" My plan")}<span class="goal">Voice practice · ${plan.profile.level}</span></div>
+      <section class="box" id="voice">
+        <div class="line"><span class="kicker">${l.mode}</span><span class="small">${done?"Complete":`Question ${n+1} of 3`}</span></div>
+        <div class="voiceSteps" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<=n?'filled':''}"></i>`).join("")}</div>
+        <div class="soundwave" aria-hidden="true">${[8,14,24,16,30,44,22,32,48,34,18,26,14,8].map((h,i)=>`<i style="height:${h}px;animation-delay:-${i*83}ms"></i>`).join("")}</div>
+        <p>${esc(feedback)}</p><h1>${esc(question)}</h1>
+        ${follow?`<small>Follow-up · ${esc(source)}</small>`:""}
+        <div class="actions voiceActions">
+          ${done?btn("review","Review practice "+ic("arrow"),"btn"):`<button id="listen" type="button" class="btn">${ic("mic")}<span>Tap to speak</span></button>`}
+          <button id="replay" type="button" class="btn light">${ic("speaker")}<span>Listen again</span></button>
+        </div>
+        <div id="voiceStatus" role="status"></div>
+        ${done?"":`<form id="spoken">
+          <textarea id="voiceText" aria-label="Your answer" required minlength="2" maxlength="400" placeholder="Speak or type your answer in English…"></textarea>
+          <div class="line">${!follow?btn("sample","Use example"):`<span class="small">English · US</span>`}<button id="voiceSend" class="btn">Send answer ${ic("arrow")}</button></div>
+        </form>
+        <p class="note">${voice.canListen?"Your browser may send audio to its speech service.":"Mic input unavailable here. Try Chrome or keyboard dictation."} Recall receives the text you send. Use fictional details.</p>`}
+      </section>`
+    window.scrollTo(0,0)
+    voice.bind(`${feedback} ${prompt}`)
+}
+async function submitVoice(answer){
+    if(answer.length<2)return toast("Speak or type a short answer first.")
+    const prompt=$("#voice h1").textContent
+    voice.stop()
+    voice.state("Checking your answer…","waiting")
+    try{
+        const output=await api("turn",{index:turns.length,text:answer})
+        turns.push({...output,answer,prompt})
+        voicePractice()
+    }catch(err){
+        voice.state("Couldn’t send. Your answer is still here. Try again.")
+        throw err
+    }
+}
 function practice(){
     view="practice"
     const l=plan.lesson,n=turns.length
@@ -167,6 +217,7 @@ async function submit(){
 
 }
 async function analyze(samples=false){
+    voice.stop()
     const l=plan.lesson,answers=samples?l.steps.map(s=>s[1]):turns.map(r=>r.answer)
     review=await api("review",{answers});view="review"
     const r=review,k=l.skill
@@ -208,16 +259,16 @@ async function guarded(fn){
     },
     help:()=>modal("Try the demo",`
     ${step("chat","Ask your tutor","With Sara selected, open Ask your tutor to recall her earlier comment about wait times.")}
-    ${step("goal","Try a lesson","Select Start practice, then Run sample session for three ready-made answers.","sun")}
+    ${step("goal","Try a lesson","Choose Voice practice to hear the tutor and speak. For a quick walkthrough, choose Text practice and Run sample session.","sun")}
     ${step("chart","See what changes","Save the session to update the recommendation. Switch learners to compare their plans.","blue")}
     <p class="note">Use fictional details only. Practice is saved in this browser and sent to the server for each calculation. Guided mode uses prepared responses. Live AI generates follow-up questions for invited reviewers.</p>`),
     log:()=>modal("Practice history",sessions(true)),trace:sources,
     topic:()=>modal("Change practice topic",`<p>Search the lesson library in English or try Arabic keywords like سفر. Your goal stays the same.</p><form id="topic" class="topic"><input aria-label="Practice topic" value="${esc(topic)}" maxlength="160" required placeholder="e.g. travel, interview, negotiation"><button class="btn">Find lesson</button></form><div class="actions topicline">${["Travel","Job interview","Client meeting"].map((x,i)=>btn("q"+i,x,"btn light")).join("")}</div>`),
-    clear:()=>load(),start:practice,
+    clear:()=>load(),start:practice,voice:voicePractice,
     leave:()=>{if(!turns.length||confirm("Leave without saving?")){turns=[];home();window.scrollTo(0,0)}},
     discard:()=>{turns=[];home();window.scrollTo(0,0)},
     wait:()=>ask("What did I say about wait times?"),recall:()=>ask("What happened in my last session?"),hint:()=>ask("Please give me an example"),
-    sample:()=>{$("textarea").value=plan.lesson.steps[turns.length][1];$("textarea").focus()},
+    sample:()=>{voice.stop();$("textarea").value=plan.lesson.steps[turns.length][1];$("textarea").focus()},
     simulate:()=>{if(!turns.length||confirm("Replace the current answers with sample answers?"))return analyze(true)},
     review:()=>analyze(),
     save:async()=>{
@@ -251,6 +302,7 @@ document.addEventListener("submit",e=>{
         picker();
         return toast("Live Bedrock AI enabled.");
       }
+      if (id === "spoken") return submitVoice(text);
       if (id === "answer") return submit();
         if(id==="ask")return ask(text)
         if(id==="topic"){dialog.close();return load(text)}

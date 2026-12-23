@@ -81,3 +81,30 @@ h2{font-size:20px}.line>button{font-size:13px}.stack,.grid{gap:14px}.step{gap:11
 dialog{padding:24px 19px}footer span{max-width:62%}.review h1{font-size:30px}.actions .end{margin-left:0}.line{flex-wrap:wrap}}
 
 @media(max-width:370px){.hero .btn{padding:10px;font-size:12px}.hero .btn svg{display:none}.hero .tags{font-size:12px}.logo img{width:24px}nav{gap:7px}}
+
+.hero .change{padding:10px;color:#382470;text-decoration:underline;text-underline-offset:4px}
+.voiceTop,#voice{max-width:700px;margin-inline:auto}
+#voice{text-align:center;padding:28px 38px;background:linear-gradient(#f5f1ff,white 60%);box-shadow:0 14px 48px #54329b0a}
+#voice h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.8px;max-width:540px;margin:10px auto}
+.voiceSteps,.voiceActions,.soundwave{display:flex;align-items:center;justify-content:center}
+.voiceSteps{gap:6px;margin-top:14px}
+.voiceSteps i{height:4px;border-radius:4px;flex:1;background:#e3def1}
+.voiceSteps .filled{background:#8260eb}
+.soundwave{gap:4px;height:58px;margin:26px auto 14px;color:#8062df}
+.soundwave i{background:currentColor;width:5px;border-radius:8px;transform:scaleY(.62)}
+#voice[data-mode=listening] .soundwave{color:#ce375e}
+#voice[data-mode=listening] #listen{background:#ba254f}
+@media(prefers-reduced-motion:no-preference){
+ #voice:is([data-mode=playing],[data-mode=listening]) .soundwave i{animation:wave .56s ease-in-out infinite alternate}
+ @keyframes wave{from{transform:scaleY(.25)}to{transform:scaleY(1.15)}}
+}
+.voiceActions{margin:24px 0 12px}
+#voiceStatus{color:var(--teal);font-size:14px;min-height:24px}
+#voiceText{min-height:76px;font-size:16px;background:white}
+#voice .note{max-width:495px;margin:20px auto 0}
+#voice small{color:var(--muted)}
+@media(max-width:640px){
+ #voice{padding:20px 16px}.voiceActions{gap:8px;margin-top:18px}.voiceActions .btn{padding:12px 10px;gap:6px;font-size:13px}
+ .soundwave{margin:15px auto 8px}.hero .change{padding:6px 3px;font-size:13px}.hero .actions{max-width:315px}
+}
+@media(max-width:380px){.voiceActions .btn{font-size:12px;gap:3px;padding:10px 7px}.voiceActions svg{width:16px}.hero .btn{font-size:12px;padding:12px 10px}}
