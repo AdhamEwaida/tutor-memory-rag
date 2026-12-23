@@ -22,6 +22,7 @@ function history(){
     try{return JSON.parse(localStorage.getItem(historyKey())||"[]")}catch{return []}
 }
 function toast(t){
+    if(dialog.open){$("#err").textContent=t;return}
     const node=$("#toast")
     node.textContent=t;node.hidden=false
     clearTimeout(notice);notice=setTimeout(()=>node.hidden=true,4800)
@@ -41,13 +42,17 @@ function toast(t){
     return ["ask","turn"].includes(action)?enhance(payload):payload
 }
 function modal(title,body){
-    $("#modal").innerHTML=`<h2 id="modal-title">${title}</h2>${body}`
+    $("#modal-title").textContent=title
+    $("#err").textContent=""
+    $("#modal").innerHTML=body
     dialog.showModal()
     dialog.scrollTop=0
 }
+dialog.addEventListener("close",()=>{$("#modal").replaceChildren()})
 function picker(){
     const p=plan.profile
-    $("#picker").innerHTML=`<label class="id"><span class="avatar ${p.id}">${p.name.split(" ").map(x=>x[0]).join("")}</span><span>${p.name}</span>${ic("down")}
+    $("#nav").innerHTML=btn("log",ic("clock")+" History") + (config.bedrock_authorized ? btn("lock",ic("check")+" Live AI on","active") : config.bedrock_configured ? btn("unlock",ic("sparkle")+" Enable live AI","enable") : "")
+    $("#tools").innerHTML=`<label class="id"><span class="avatar ${p.id}"></span><span>${p.name}</span>${ic("down")}
     <select aria-label="Switch synthetic learner">${config.learners.map(l=>`<option value="${l.id}" ${l.id===learner?"selected":""}>${l.name} · ${l.level}</option>`).join("")}</select></label>`
     $("select").onchange=async e=>{
         const next=e.target.value
@@ -63,14 +68,13 @@ function step(icon,heading,body,color=""){
 function evidence(){
     const l=plan.lesson,mem=plan.memories[0],p=plan.profile
     return `<section class="box"><div class="line"><h2>Why this lesson?</h2>${btn("trace","View sources "+ic("arrow"))}</div>
-    ${mem?step("chat",`From ${mem.id} · ${config.skills[mem.skill]}`,`<q>${esc(mem.excerpt)}</q>${esc(mem.note)}`):step("chat","Starting point",p.sessions.length?"No closely related session found for this topic.":"No past sessions. Your stated goal and level guide this first suggestion.")}
-    ${step("goal",config.skills[l.skill],esc(plan.why.filter(x=>!x.includes(" · ")).join(" ")),"sun")}
-    ${step("book","Lesson "+l.id,l.rule,"blue")}</section>`
+    ${mem?step("chat","From your practice",`<q>${esc(mem.excerpt)}</q>${esc(mem.note)}`):step("chat","Starting point",p.sessions.length?"No past practice matched this topic.":"Your goal and level guide this first suggestion.")}
+    ${step("goal",config.skills[l.skill],esc(l.rule),"sun")}</section>`
 }
 function progress(){
-    return `<div class="box"><div class="line"><h3>${ic("chart")} Skill signals</h3><span class="goal">${plan.profile.level}</span></div>
+    return `<div class="box"><div class="line"><h2>Skill progress</h2>${ic("chart")}</div>
     ${Object.entries(plan.scores).sort((a,b)=>a[1]-b[1]).map(([k,v])=>`<div class="signal ${k===plan.lesson.skill?'focus':''}"><div class="line"><span>${config.skills[k]}</span><span>${v}<small> / 100</small></span></div><div class="meter"><i style="width:${v}%"></i></div></div>`).join("")||`<p class="small topicline">Complete a practice to record your first signal.</p>`}
-    <p class="note">Estimated from practice patterns. These are not official proficiency scores.</p></div>`
+    <p class="note">Estimates based on practice, not official grades.</p></div>`
 }
 function sessions(all=false){
     const list=[...plan.profile.sessions].reverse()
@@ -81,14 +85,13 @@ function sessions(all=false){
 function home(){
     view="plan";picker()
     const l=plan.lesson,p=plan.profile
-    app.innerHTML=`<div class="intro"><h1>${p.sessions.length?"Welcome back":"Welcome"}, ${p.name.split(" ")[0]}.</h1>
-    <p>${p.goal} · ${p.level} English</p></div>
-    <div class="grid"><div class="stack"><section class="hero"><img src="/static/books.webp" alt="">
-    <div class="kicker">${ic("sparkle")} Recommended for you</div><h2>${l.title}</h2>
-    <div class="tags">${l.mode}<i></i>3 prompts<i></i>${p.level}</div>
-    <div class="actions">${btn("start","Start practice "+ic("arrow"),"btn pale")}${btn("topic","Change topic","soft")}</div></section>
-    ${topic?`<div class="line"><span class="small" style="overflow-wrap:anywhere">Topic · ${esc(topic)}</span>${btn("clear","Clear")}</div>`:""}
-    ${evidence()}</div><aside class="stack aside">${progress()}${sessions()}</aside></div>`
+    app.innerHTML=`<div class="intro line"><div><h1>${p.sessions.length?"Welcome back":"Welcome"}, ${p.name.split(" ")[0]}!</h1>
+    <p>${p.goal}</p></div>${btn("memory",ic("chat")+" Ask your tutor","askTutor")}</div>
+    <section class="hero"><div class="kicker">${ic("sparkle")} Recommended for you</div><h2>${l.title}</h2>
+    <div class="tags">${l.mode}<i></i>3 questions<i></i>${p.level} English</div>
+    <div class="actions">${btn("start","Start practice "+ic("arrow"),"btn")}${btn("topic","Change topic","btn soft")}</div></section>
+    ${topic?`<div class="line topicline"><span class="small" style="overflow-wrap:anywhere">Topic · ${esc(topic)}</span>${btn("clear","Clear")}</div>`:""}
+    <div class="grid dashboard">${evidence()}${progress()}</div>`
 }
 async function load(q="",who=learner){
     const result=await api("plan",{learner:who,topic:q,history:JSON.parse(localStorage.getItem("recall:v1:"+who)||"[]")})
@@ -113,23 +116,23 @@ function followup(r){
     return `<div class="callout"><b>Follow-up · ${esc(r.engine)}</b><br>${esc(r.followup)}</div>`
 }
 function qa(){
-    return `<section class="box"><h3>${ic("chat")} Ask your tutor</h3><p class="small">Look up a past session or another lesson.</p>
+    const popup=view==="plan"
+    return `<section class="${popup?"":"box"}">${popup?"":`<h3>${ic("chat")} Ask your tutor</h3>`}<p class="small">Look up a past session or another lesson.</p>
     <form class="topic" id="ask"><input aria-label="Question for tutor" placeholder="What did I miss last time?" required maxlength="400" minlength="2"><button class="btn light">Ask</button></form>
     <div class="actions topicline">${learner==="sara"?btn("wait","Ask about wait times"):""}${btn("recall","Recall my last session")}${btn("hint","Show an example")}</div><div id="reply" role="status"></div></section>`
 }
 async function ask(text){
-    const node=$("#reply")
+    const node=dialog.open?$("#modal #reply"):$("#app #reply")
     node.innerHTML='<p class="small">Retrieving evidence…</p>'
-    const r=await api("ask",{text})
-    node.innerHTML=`<div class="question small">${esc(r.text)}</div>${followup(r)}<p class="note">Sources · ${r.sources.join(" + ")||"No source"}</p>`
+    let r
+    try {r=await api("ask",{text})}catch(err){node.textContent="";throw err}
+    node.innerHTML=`<div class="answer small">${esc(text)}</div><div class="question small">${esc(r.text)}</div>${followup(r)}<p class="note">Sources · ${r.sources.join(" + ")||"No source"}</p>`
 }
 function practice(){
     view="practice"
     const l=plan.lesson,n=turns.length
-    app.innerHTML=`<div class="topline">${btn("leave",ic("back")+" All lessons")}<span class="goal">${config.bedrock_authorized ? "Bedrock AI" : config.local_model ? "Local AI" : "Guided practice"} · ${plan.profile.level}</span></div>
+    app.innerHTML=`<div class="topline">${btn("leave",ic("back")+" My plan")}<span class="goal">Practice · ${plan.profile.level}</span></div>
     <div class="grid"><section class="box session"><div class="kicker">${l.mode} · ${config.skills[l.skill]}</div><h2>${l.title}</h2>
-    ${config.bedrock_configured && !config.bedrock_authorized ? '<div class="callout">Live Bedrock questions are available for invited reviewers. ' + btn("unlock", "Enter demo access code", "btn") + '</div>' : ""}
-    ${config.bedrock_authorized && sessionStorage.getItem("recall:live") ? btn("lock", "Disable live AI") : ""}
     ${deviceReady && !config.local_model && !config.bedrock_authorized ?'<label class="small"><input style="width:auto" type="checkbox" id="device" '+(sessionStorage.getItem("recall:device")==="yes"?"checked":"")+'> Use on-device follow-up questions</label>':""}
     <div id="thread"></div><div id="prompt"></div></section>
     <aside class="stack">${qa()}${evidence()}</aside></div>`
@@ -155,7 +158,7 @@ async function submit(){
     try{output=await api("turn",{index:turns.length,text:answer})}
     finally{submitButton.textContent="Send answer"}
     turns.push({...output,answer});updateThread()
-    if(turns.length===3)await analyze()
+
 }
 async function analyze(samples=false){
     const l=plan.lesson,answers=samples?l.steps.map(s=>s[1]):turns.map(r=>r.answer)
@@ -189,14 +192,19 @@ async function guarded(fn){
     lock: async () => {
       sessionStorage.removeItem("recall:live");
       config = await getConfig();
-      practice();
+      picker();
     },
     close:()=>dialog.close(),
-    help:()=>modal("Try the learning loop",`<p>This public demo uses four fictional learners. Follow Sara to see a recommendation change.</p>
-    ${step("goal","1. Look at the evidence","Choose Sara and open View sources. Her interview practice shows past-tense mistakes.")}
-    ${step("chat","2. Ask about a different memory","Start practice and ask “What did I say about wait times?” Look for S02 and a recorded model follow-up.","sun")}
-    ${step("chart","3. Review an update","Run the sample session. Inspect the pattern checks and save to see the next lesson. Reset to compare with weaker answers.","blue")}
-    <p class="note">By default the public demo retrieves evidence and composes guided responses. Recorded follow-ups are real, precomputed examples tied to the exact evidence. On-device AI is optional when already installed in a compatible browser. Invited reviewers can enable live AWS Bedrock questions when configured. The local server supports Bedrock and Ollama. Practice stays in this browser between visits and is sent to the server for each calculation. Use invented answers only.</p>`),
+    home:()=>actions.leave(),
+    memory:()=>{
+        modal("Ask your tutor",qa())
+        return actions[learner==="sara"?"wait":plan.profile.sessions.length?"recall":"hint"]()
+    },
+    help:()=>modal("Try the demo",`
+    ${step("chat","Ask your tutor","With Sara selected, open Ask your tutor to recall her earlier comment about wait times.")}
+    ${step("goal","Try a lesson","Select Start practice, then Run sample session for three ready-made answers.","sun")}
+    ${step("chart","See what changes","Save the session to update the recommendation. Switch learners to compare their plans.","blue")}
+    <p class="note">Use fictional details only. Practice is saved in this browser and sent to the server for each calculation. Guided mode uses prepared responses. Live AI generates follow-up questions for invited reviewers.</p>`),
     log:()=>modal("Practice history",sessions(true)),trace:sources,
     topic:()=>modal("Change practice topic",`<p>Search the lesson library in English or try Arabic keywords like سفر. Your goal stays the same.</p><form id="topic" class="topic"><input aria-label="Practice topic" value="${esc(topic)}" maxlength="160" required placeholder="e.g. travel, interview, negotiation"><button class="btn">Find lesson</button></form><div class="actions topicline">${["Travel","Job interview","Client meeting"].map((x,i)=>btn("q"+i,x,"btn light")).join("")}</div>`),
     clear:()=>load(),start:practice,
@@ -220,7 +228,7 @@ async function guarded(fn){
 ;["Travel","Job interview","Client meeting"].forEach((s,i)=>actions["q"+i]=()=>{dialog.close();return load(s)})
 document.addEventListener("click",e=>{
     const el=e.target.closest("[data-a]")
-    if(el&&plan)guarded(actions[el.dataset.a])
+    if(el&&plan){e.preventDefault();guarded(actions[el.dataset.a])}
 })
 document.addEventListener("submit",e=>{
     e.preventDefault()
@@ -234,7 +242,7 @@ document.addEventListener("submit",e=>{
           return toast("Invalid or expired demo access code.");
         }
         dialog.close();
-        practice();
+        picker();
         return toast("Live Bedrock AI enabled.");
       }
       if (id === "answer") return submit();
