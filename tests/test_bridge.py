@@ -1,6 +1,7 @@
 import unittest
+
 from tutor.data import Fixtures
-from tutor.sonic import prepare, lookup
+from tutor.sonic import lookup, prepare
 
 
 class VoiceBridge(unittest.TestCase):

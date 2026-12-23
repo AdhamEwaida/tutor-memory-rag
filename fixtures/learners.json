@@ -3,7 +3,7 @@
     "id":"sara","name":"Sara Nasser","level":"B1","goal":"Prepare for a data analyst interview","interest":"Customer analytics","topic":"interview",
     "sessions":[
       {"id":"S01","topic":"interview","skill":"past","excerpt":"Last month I build a dashboard for the support team.","note":"Used build instead of built to describe a finished project.","scores":{"past":35,"impact":54,"reason":78},"minutes":6},
-      {"id":"S02","topic":"work","skill":"impact","excerpt":"Our team cut wait times by 20 percent.","note":"Gave a measurable outcome but left out her own contribution.","scores":{"past":45,"impact":57,"reason":76},"minutes":9},
+      {"id":"S02","topic":"interview","skill":"impact","excerpt":"Our team cut wait times by 20 percent.","note":"Gave a measurable outcome but left out her own contribution.","scores":{"past":45,"impact":57,"reason":76},"minutes":9},
       {"id":"S03","topic":"interview","skill":"past","excerpt":"Yesterday I lead a team that improved our sales report.","note":"Described a finished action using lead instead of led.","scores":{"past":42,"impact":60,"reason":81},"minutes":8}
     ]
   },

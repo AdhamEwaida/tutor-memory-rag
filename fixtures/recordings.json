@@ -1,0 +1,152 @@
+[
+  {
+    "evidence": {
+      "learner": {
+        "name": "Sara Nasser",
+        "goal": "Prepare for a data analyst interview",
+        "level": "B1",
+        "interest": "Customer analytics"
+      },
+      "skill": "Measurable results",
+      "lesson": {
+        "id": "I02",
+        "title": "Quantify your achievements",
+        "rule": "Link your contribution to a number. For instance, I cut waiting time by ten minutes."
+      },
+      "memory": [
+        {
+          "id": "S02",
+          "note": "Gave a measurable outcome but left out her own contribution.",
+          "excerpt": "Our team cut wait times by 20 percent."
+        }
+      ],
+      "question": "What did I say about wait times?"
+    },
+    "followup": "Could you elaborate on how you specifically reduced wait times?"
+  },
+  {
+    "evidence": {
+      "learner": {
+        "name": "Sara Nasser",
+        "goal": "Prepare for a data analyst interview",
+        "level": "B1",
+        "interest": "Customer analytics"
+      },
+      "skill": "Past actions",
+      "lesson": {
+        "id": "P01",
+        "title": "Tell a project story",
+        "rule": "Use a finished time and a past action. Build becomes built, and lead becomes led."
+      },
+      "memory": [
+        {
+          "id": "S03",
+          "note": "Described a finished action using lead instead of led.",
+          "excerpt": "Yesterday I lead a team that improved our sales report."
+        }
+      ],
+      "question": "What happened in my last session?"
+    },
+    "followup": "What project did you lead that improved sales reports?"
+  },
+  {
+    "evidence": {
+      "learner": {
+        "name": "Sara Nasser",
+        "goal": "Prepare for a data analyst interview",
+        "level": "B1",
+        "interest": "Customer analytics"
+      },
+      "skill": "Past actions",
+      "lesson": {
+        "id": "P01",
+        "title": "Tell a project story",
+        "rule": "Use a finished time and a past action. Build becomes built, and lead becomes led."
+      },
+      "memory": [
+        {
+          "id": "S03",
+          "note": "Described a finished action using lead instead of led.",
+          "excerpt": "Yesterday I lead a team that improved our sales report."
+        }
+      ],
+      "question": "Please give me an example"
+    },
+    "followup": "Can you share a specific project where you led a team to improve a process?"
+  },
+  {
+    "evidence": {
+      "learner": {
+        "name": "Omar Khalil",
+        "goal": "Travel independently and ask for help",
+        "level": "A2",
+        "interest": "Train journeys"
+      },
+      "skill": "Polite requests",
+      "lesson": {
+        "id": "R01",
+        "title": "Ask for directions politely",
+        "rule": "Start with Could you or Can you and a base verb. Could you show me sounds more polite than Show me."
+      },
+      "memory": [
+        {
+          "id": "O03",
+          "note": "Used a command when asking a stranger for directions.",
+          "excerpt": "Show me the platform."
+        }
+      ],
+      "question": "What happened in my last session?"
+    },
+    "followup": "Did you ask for directions politely in the last session?"
+  },
+  {
+    "evidence": {
+      "learner": {
+        "name": "Omar Khalil",
+        "goal": "Travel independently and ask for help",
+        "level": "A2",
+        "interest": "Train journeys"
+      },
+      "skill": "Polite requests",
+      "lesson": {
+        "id": "R01",
+        "title": "Ask for directions politely",
+        "rule": "Start with Could you or Can you and a base verb. Could you show me sounds more polite than Show me."
+      },
+      "memory": [
+        {
+          "id": "O03",
+          "note": "Used a command when asking a stranger for directions.",
+          "excerpt": "Show me the platform."
+        }
+      ],
+      "question": "Please give me an example"
+    },
+    "followup": "Can you tell me how to get to the nearest bus stop?"
+  },
+  {
+    "evidence": {
+      "learner": {
+        "name": "Lina Saleh",
+        "goal": "Present a proposal to clients",
+        "level": "B2",
+        "interest": "Sustainable design"
+      },
+      "skill": "Measurable results",
+      "lesson": {
+        "id": "I01",
+        "title": "Show the impact of a proposal",
+        "rule": "Connect a change verb to a concrete amount with a unit. Use a fictional figure for practice."
+      },
+      "memory": [
+        {
+          "id": "L03",
+          "note": "Did not quantify the savings for the client.",
+          "excerpt": "The packaging pilot saved a lot of material."
+        }
+      ],
+      "question": "Please give me an example"
+    },
+    "followup": "Can you provide an example of how your proposal has led to measurable results?"
+  }
+]

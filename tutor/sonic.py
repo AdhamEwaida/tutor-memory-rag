@@ -1,8 +1,9 @@
 """Transport-independent integration points. These functions never initiate a paid call."""
+
 from .assessment import replay
-from .coach import voice_brief, context
+from .coach import context, voice_brief
 from .data import DataSource
-from .search import recommend, recall, rank
+from .search import rank, recall, recommend
 
 
 def prepare(source: DataSource, subject: str, history: list, topic: str = "") -> dict:
@@ -11,12 +12,16 @@ def prepare(source: DataSource, subject: str, history: list, topic: str = "") ->
     replay(person, lessons, history)
     plan = recommend(person, lessons, topic)
     chosen = plan["lesson"]
-    return {"mode": chosen["mode"], "lesson_id": chosen["id"],
-            "system_context": voice_brief(person, chosen, plan["memories"])}
+    return {
+        "mode": chosen["mode"],
+        "lesson_id": chosen["id"],
+        "system_context": voice_brief(person, chosen, plan["memories"]),
+    }
 
 
-def lookup(source: DataSource, subject: str, history: list,
-           lesson_id: str, question: str) -> dict:
+def lookup(
+    source: DataSource, subject: str, history: list, lesson_id: str, question: str
+) -> dict:
     """Execute on a trusted server on a retrieval tool call within a lesson."""
     person, lessons = source.scope(subject)
     replay(person, lessons, history)
