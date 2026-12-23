@@ -1,0 +1,27 @@
+[
+  {
+    "id":"sara","name":"Sara Nasser","level":"B1","goal":"Prepare for a data analyst interview","interest":"Customer analytics","topic":"interview",
+    "sessions":[
+      {"id":"S01","topic":"interview","skill":"past","excerpt":"Last month I build a dashboard for the support team.","note":"Used build instead of built to describe a finished project.","scores":{"past":35,"impact":54,"reason":78},"minutes":6},
+      {"id":"S02","topic":"work","skill":"impact","excerpt":"Our team cut wait times by 20 percent.","note":"Gave a measurable outcome but left out her own contribution.","scores":{"past":45,"impact":57,"reason":76},"minutes":9},
+      {"id":"S03","topic":"interview","skill":"past","excerpt":"Yesterday I lead a team that improved our sales report.","note":"Described a finished action using lead instead of led.","scores":{"past":42,"impact":60,"reason":81},"minutes":8}
+    ]
+  },
+  {
+    "id":"omar","name":"Omar Khalil","level":"A2","goal":"Travel independently and ask for help","interest":"Train journeys","topic":"travel",
+    "sessions":[
+      {"id":"O01","topic":"travel","skill":"request","excerpt":"I want a room. Give me the key.","note":"Asked directly at check-in. Try a polite request.","scores":{"request":24,"reason":55,"past":70},"minutes":4},
+      {"id":"O02","topic":"travel","skill":"reason","excerpt":"I need another train because I missed the first one.","note":"Explained the reason for a change at the station.","scores":{"request":36,"reason":67,"past":68},"minutes":6},
+      {"id":"O03","topic":"travel","skill":"request","excerpt":"Show me the platform.","note":"Used a command when asking a stranger for directions.","scores":{"request":44,"reason":61,"past":73},"minutes":5}
+    ]
+  },
+  {
+    "id":"lina","name":"Lina Saleh","level":"B2","goal":"Present a proposal to clients","interest":"Sustainable design","topic":"work",
+    "sessions":[
+      {"id":"L01","topic":"work","skill":"impact","excerpt":"Our new design is better.","note":"The claim needs a measurable outcome.","scores":{"impact":29,"condition":59,"reason":86},"minutes":8},
+      {"id":"L02","topic":"work","skill":"condition","excerpt":"If the client agrees, we will run a pilot.","note":"Described a possible next step in a negotiation.","scores":{"impact":35,"condition":64,"reason":81},"minutes":10},
+      {"id":"L03","topic":"work","skill":"impact","excerpt":"The packaging pilot saved a lot of material.","note":"Did not quantify the savings for the client.","scores":{"impact":41,"condition":62,"reason":88},"minutes":7}
+    ]
+  },
+  {"id":"noor","name":"Noor Ali","level":"A2","goal":"Get comfortable meeting new people","interest":"Photography","topic":"social","sessions":[]}
+]
