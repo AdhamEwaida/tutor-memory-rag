@@ -48,7 +48,7 @@ function modal(title,body){
     dialog.showModal()
     dialog.scrollTop=0
 }
-dialog.addEventListener("close",()=>{$("#modal").replaceChildren()})
+dialog.addEventListener("close",()=>{if(!dialog.open)$("#modal").replaceChildren()})
 function picker(){
     const p=plan.profile
     $("#nav").innerHTML=btn("log",ic("clock")+" History") + (config.bedrock_authorized ? btn("lock",ic("check")+" Live AI on","active") : config.bedrock_configured ? btn("unlock",ic("sparkle")+" Enable live AI","enable") : "")
@@ -111,7 +111,7 @@ function sources(){
     return api("brief").then(r=>{if($("#brief"))$("#brief").textContent=r.context})
 }
 function followup(r){
-    if (r.engine === "Guided - live AI unavailable") return '<p class="note">Live model unavailable or question rejected. Grounded guidance is still available.</p>';
+    if (r.engine === "Guided - live AI unavailable") return '<p class="note">Live follow-up unavailable. The guidance above still uses your lesson and practice.</p>';
     if(!r.followup)return ""
     return `<div class="callout"><b>Follow-up · ${esc(r.engine)}</b><br>${esc(r.followup)}</div>`
 }
@@ -127,6 +127,12 @@ async function ask(text){
     let r
     try {r=await api("ask",{text})}catch(err){node.textContent="";throw err}
     node.innerHTML=`<div class="answer small">${esc(text)}</div><div class="question small">${esc(r.text)}</div>${followup(r)}<p class="note">Sources · ${r.sources.join(" + ")||"No source"}</p>`
+    if(r.engine==="Guided - live AI unavailable"){
+        const retry=document.createElement("button")
+        retry.textContent="Retry live follow-up"
+        retry.onclick=()=>guarded(()=>ask(text))
+        node.append(retry)
+    }
 }
 function practice(){
     view="practice"
